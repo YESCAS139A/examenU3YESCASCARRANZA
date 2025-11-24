@@ -1,0 +1,60 @@
+{% extends 'tienda/base.html' %}
+
+{% block title %}Lista de Categorías{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Categorías Registradas</h1>
+
+<div class="d-flex justify-content-end mb-3">
+    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'gerente' %}
+    <a href="{% url 'categoria_crear' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Categoría
+    </a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="bg-dark text-white">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    
+                    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'gerente' %}
+                    <th class="text-end">Acciones</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for categoria in categorias %}
+                <tr>
+                    <td>{{ categoria.nombre }}</td>
+                    <td>{{ categoria.descripcion|default:"Sin descripción" }}</td>
+                    
+                    {% if user.is_superuser or user.perfil.rol == 'administrador' or user.perfil.rol == 'gerente' %}
+                    <td class="text-end">
+                        
+                        <a href="{% url 'categoria_editar' categoria.pk %}" class="btn btn-sm btn-warning" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        
+                        {% if user.is_superuser or user.perfil.rol == 'administrador' %}
+                        <a href="{% url 'categoria_eliminar' categoria.pk %}" class="btn btn-sm btn-danger ms-1" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-4">No hay categorías registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
